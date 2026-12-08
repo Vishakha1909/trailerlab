@@ -13,3 +13,14 @@
 !backend/app/
 !backend/app/**
 **/__pycache__/
+.git/
+**/.env
+**/.env.*
+**/node_modules/
+**/dist/
+**/.pytest_cache/
+**/*.tsbuildinfo
+backend/data/
+backend/evaluation/
+backend/tests/
+media/
