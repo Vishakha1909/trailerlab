@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-11-23T22:16:26.072104+00:00",
+  "fixture": {
+    "description": "12-second synthetic H.264/AAC source with four hard-cut visual sections and a 120 BPM WAV click track",
+    "source_duration_seconds": 12.0,
+    "soundtrack_duration_seconds": 12.0,
+    "detected_tempo_bpm": 120.185,
+    "detected_beats": 23
+  },
+  "results": [
+    {
+      "strategy": "baseline_a",
+      "render_success": true,
+      "detected_shots": 4,
+      "clip_count": 3,
+      "target_duration_seconds": 8.0,
+      "planned_duration_seconds": 7.998,
+      "output_duration_seconds": 8.021321,
+      "output_duration_error_seconds": 0.0233,
+      "timeline_constraint_violations": 0,
+      "timeline_valid": true,
+      "cut_to_beat_alignment_error_seconds": 0.1646,
+      "processing_latency_seconds": 1.5569,
+      "output_dimensions": [
+        1280,
+        720
+      ],
+      "output_has_audio": true
+    },
+    {
+      "strategy": "baseline_b",
+      "render_success": true,
+      "detected_shots": 4,
+      "clip_count": 3,
+      "target_duration_seconds": 8.0,
+      "planned_duration_seconds": 8.002,
+      "output_duration_seconds": 8.062989,
+      "output_duration_error_seconds": 0.061,
+      "timeline_constraint_violations": 0,
+      "timeline_valid": true,
+      "cut_to_beat_alignment_error_seconds": 0.0013,
+      "processing_latency_seconds": 1.5283,
+      "output_dimensions": [
+        1280,
+        720
+      ],
+      "output_has_audio": true
+    }
+  ]
+}

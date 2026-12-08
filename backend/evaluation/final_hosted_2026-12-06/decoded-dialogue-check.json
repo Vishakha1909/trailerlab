@@ -1,0 +1,8 @@
+{
+  "render_id": "daa74f929ce443b2ab20625087da65fc",
+  "method": "Maximum normalized cross-correlation of a decoded mono 8 kHz source-dialogue template against the decoded final MP4 mix. The template excludes 0.15 seconds at each end to avoid the dialogue fades.",
+  "expected_template_start_seconds": 4.95,
+  "decoded_template_start_seconds": 4.95,
+  "absolute_error_seconds": 0.0,
+  "normalized_correlation": 0.9262523803945873
+}

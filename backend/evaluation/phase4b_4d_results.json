@@ -1,0 +1,60 @@
+{
+  "phase": "4B-4D",
+  "recorded_at": "2026-12-06",
+  "hosted_inference_used": false,
+  "historical_artifacts_modified": false,
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.5",
+    "node": "22.18.0",
+    "ffmpeg": "9.1-full_build-www.gyan.dev",
+    "ffprobe": "9.1-full_build-www.gyan.dev"
+  },
+  "checks": {
+    "focused_contract_suite": {
+      "result": "passed",
+      "passed": 24,
+      "skipped": 2,
+      "duration_seconds": 2.22
+    },
+    "focused_real_ffmpeg_finishing": {
+      "result": "passed",
+      "passed": 5,
+      "duration_seconds": 21.86
+    },
+    "backend_fast_regression": {
+      "result": "passed",
+      "passed": 52,
+      "skipped": 7,
+      "warnings": 2,
+      "duration_seconds": 13.94
+    },
+    "backend_real_media_regression": {
+      "result": "passed",
+      "passed": 59,
+      "warnings": 2,
+      "duration_seconds": 318.71
+    },
+    "frontend_lint": {
+      "result": "passed"
+    },
+    "frontend_production_build": {
+      "result": "passed",
+      "modules_transformed": 2133,
+      "javascript_bundle_kb": 270.31,
+      "javascript_bundle_gzip_kb": 81.66
+    }
+  },
+  "verified_finishing_assertions": [
+    "automatic-language transcript contracts preserve Unicode original text",
+    "bilingual SRT cues follow independent dialogue output timing",
+    "title, overlay, and subtitle ranges are deterministically validated",
+    "agent-generated title text requires explicit evidence references",
+    "real FFmpeg burns Hindi and English subtitle text plus a Hindi title through libass",
+    "real FFmpeg renders a timed overlay and a 720x1280 top-anchored fill crop",
+    "all prior multi-track dialogue, transition, loudness, baseline, and job tests remain passing"
+  ],
+  "known_warnings": [
+    "Python 3.13 audioread emits two compatibility-package deprecation warnings for removed aifc and sunau standard-library modules."
+  ]
+}

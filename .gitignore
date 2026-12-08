@@ -1,0 +1,37 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+backend/data/uploads/*
+backend/data/outputs/*
+backend/data/frames/*
+backend/data/music/*
+backend/data/transcripts/*
+backend/data/trailerlab.db
+/backend/data/trailerlab.db-*
+
+# Local source films, teasers, excerpts, soundtracks and real-film outputs
+/media/real-film/
+
+# Binary artifacts produced by hosted and local evaluation runs
+/backend/evaluation/**/*.mp4
+/backend/evaluation/*/uploads/
+/backend/evaluation/*/outputs/
+/backend/evaluation/*/frames/
+/backend/evaluation/*/music/
+/backend/evaluation/*/transcripts/
+/backend/evaluation/*/trailerlab.db*
+!backend/data/uploads/.gitkeep
+!backend/data/outputs/.gitkeep
+!backend/data/frames/.gitkeep
+!backend/data/music/.gitkeep
+!backend/data/transcripts/.gitkeep
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+

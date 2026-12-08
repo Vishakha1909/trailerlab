@@ -1,0 +1,58 @@
+{
+  "phase": "4A",
+  "recorded_at": "2026-12-06",
+  "hosted_inference_used": false,
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.5",
+    "node": "22.18.0",
+    "ffmpeg": "9.1-full_build-www.gyan.dev",
+    "ffprobe": "9.1-full_build-www.gyan.dev"
+  },
+  "checks": {
+    "focused_multitrack_ffmpeg": {
+      "command": "$env:PYTHONPATH='backend'; $env:RUN_MEDIA_INTEGRATION='1'; python -m pytest backend/tests/test_multitrack.py -q -x",
+      "result": "passed",
+      "passed": 9,
+      "duration_seconds": 47.70
+    },
+    "backend_fast_regression": {
+      "command": "$env:PYTHONPATH='backend'; python -m pytest backend/tests -q",
+      "result": "passed",
+      "passed": 48,
+      "skipped": 6,
+      "warnings": 2,
+      "duration_seconds": 17.91
+    },
+    "backend_real_media_regression": {
+      "command": "$env:PYTHONPATH='backend'; $env:RUN_MEDIA_INTEGRATION='1'; python -m pytest backend/tests -q",
+      "result": "passed",
+      "passed": 54,
+      "warnings": 2,
+      "duration_seconds": 226.39
+    },
+    "frontend_lint": {
+      "command": "npm run lint",
+      "result": "passed"
+    },
+    "frontend_production_build": {
+      "command": "npm run build",
+      "result": "passed",
+      "modules_transformed": 2133,
+      "javascript_bundle_kb": 261.89,
+      "javascript_bundle_gzip_kb": 80.20
+    }
+  },
+  "real_media_assertions": [
+    "cross-dissolve overlap reduces the rendered output duration",
+    "independent complete dialogue continues beyond its linked visual boundary",
+    "dialogue from a later source range can begin before its linked visual",
+    "dialogue and soundtrack fade filters are present in the executed FFmpeg graph",
+    "the final MP4 has a decoded audio stream and the requested 1280x720 dimensions",
+    "a decoded-spectrum assertion detects the 440 Hz dialogue signal after the visual cut"
+  ],
+  "historical_artifacts_modified": false,
+  "known_warnings": [
+    "Python 3.13 audioread emits deprecation warnings for compatibility packages replacing removed aifc and sunau modules."
+  ]
+}
