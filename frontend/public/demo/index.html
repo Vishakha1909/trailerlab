@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay a saved TrailerLab editing run and compare the agent’s original and revised trailers.">
+  <title>TrailerLab | Editing demo</title>
+  <link rel="stylesheet" href="./demo.css">
+  <script defer src="./demo.js"></script>
+</head>
+<body>
+  <header class="top"><a href="./">Trailer<span>Lab</span></a><a class="studio" href="/studio/">Private studio</a></header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Saved editing run</p>
+      <h1>From footage to an editable trailer</h1>
+      <p>Watch two cuts from the same creative brief, then see how the agent used validation feedback and revised the closing title.</p>
+    </section>
+    <div class="workspace">
+      <section class="player-panel" aria-label="Trailer comparison">
+        <div class="player-header">
+          <h2>CHARGE</h2>
+          <div class="versions" aria-label="Choose a saved version">
+            <button type="button" data-version="original" aria-pressed="false">Original</button>
+            <button type="button" data-version="revision" aria-pressed="true">Revised</button>
+          </div>
+        </div>
+        <video id="trailer" poster="./preview.jpg" src="./charge-revised.mp4" controls playsinline preload="metadata" aria-label="CHARGE revised trailer"></video>
+        <div class="playback">
+          <p id="version-note" aria-live="polite">The closing title stays fully visible through the end.</p>
+          <button type="button" id="jump">Play the ending</button>
+        </div>
+      </section>
+      <section class="evidence" aria-labelledby="trace-title">
+        <div class="trace-header">
+          <h2 id="trace-title">What the agent did</h2>
+          <button type="button" id="replay">Replay saved run</button>
+        </div>
+        <p id="replay-status" role="status" class="replay-status">Recorded agent trace</p>
+        <ol class="trace">
+          <li><b>Read the brief</b><p>Build tension in a 20-second sci-fi teaser. Keep the outcome unresolved.</p></li>
+          <li><b>Looked up footage and music</b><p>Retrieved timestamped shot descriptions, speech evidence, and soundtrack cues.</p></li>
+          <li><b>Corrected the timeline</b><p>The validator rejected the first submission with four failed checks. The next submission accepted 11 clips.</p></li>
+          <li><b>Revised the rendered trailer</b><p>The critic flagged a dim closing title. The revision removed its fades and kept the cut sequence.</p></li>
+        </ol>
+      </section>
+    </div>
+    <dl class="metrics">
+      <div><dt>Output length</dt><dd>20.0 s</dd></div>
+      <div><dt>Distinct source shots</dt><dd>11</dd></div>
+      <div><dt>Mean cut-to-beat error</dt><dd>103 ms</dd></div>
+      <div><dt>Final render</dt><dd>1280 × 720</dd></div>
+    </dl>
+    <footer>
+      <p>This replay uses saved MP4s. Playback and switching versions make no AI calls.</p>
+      <p>Footage and source audio from <a href="https://studio.blender.org/projects/charge/">CHARGE</a> © Blender Foundation, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Edited and re-encoded for this demo.</p>
+    </footer>
+  </main>
+</body>
+</html>

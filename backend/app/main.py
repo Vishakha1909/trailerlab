@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -116,21 +116,27 @@ settings = get_settings()
 settings.ensure_directories()
 job_manager = JobManager(Repository(settings.database_path), max_workers=settings.job_worker_count)
 app = FastAPI(title="TrailerLab API", version="0.1.0", lifespan=lifespan)
+demo_dir = settings.frontend_dir / "demo" if settings.frontend_dir else None
+has_public_demo = bool(demo_dir and (demo_dir / "index.html").is_file() and settings.studio_password)
 
 if settings.studio_password:
     expected_credentials = f"trailerlab:{settings.studio_password}".encode()
 
     @app.middleware("http")
     async def protect_studio(request: Request, call_next):
-        if request.url.path == "/api/health" and request.method in {"GET", "HEAD"}:
-            return await call_next(request)
+        if request.method in {"GET", "HEAD"}:
+            path = request.url.path
+            is_demo_page = path in {"/", "/demo"} or path.startswith("/demo/")
+            if path == "/api/health" or (has_public_demo and is_demo_page):
+                return await call_next(request)
         scheme, _, value = request.headers.get("Authorization", "").partition(" ")
         if scheme.lower() == "basic":
             try:
-                if compare_digest(b64decode(value, validate=True), expected_credentials):
-                    return await call_next(request)
+                credentials = b64decode(value, validate=True)
             except (Base64Error, ValueError):
-                pass
+                credentials = b""
+            if compare_digest(credentials, expected_credentials):
+                return await call_next(request)
         return Response(status_code=401, headers={"WWW-Authenticate": 'Basic realm="TrailerLab"'})
 
 app.add_middleware(
@@ -1489,5 +1495,20 @@ def export_comparison(
 
 
 if settings.frontend_dir is not None:
+    if has_public_demo:
+        assert demo_dir is not None
+        frontend_index = settings.frontend_dir / "index.html"
+
+        @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+        async def public_landing(request: Request):
+            if "project" in request.query_params:
+                return RedirectResponse(f"/studio/?{request.query_params}")
+            return RedirectResponse("/demo/")
+
+        @app.api_route("/studio/", methods=["GET", "HEAD"], include_in_schema=False)
+        async def private_studio():
+            return FileResponse(frontend_index)
+
+        app.mount("/demo", StaticFiles(directory=demo_dir, html=True), name="public-demo")
     app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="studio")
 
