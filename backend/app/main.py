@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -126,7 +126,7 @@ if settings.studio_password:
     async def protect_studio(request: Request, call_next):
         if request.method in {"GET", "HEAD"}:
             path = request.url.path
-            is_demo_page = path in {"/", "/demo"} or path.startswith("/demo/")
+            is_demo_page = path == "/demo" or path.startswith("/demo/")
             if path == "/api/health" or (has_public_demo and is_demo_page):
                 return await call_next(request)
         scheme, _, value = request.headers.get("Authorization", "").partition(" ")
@@ -1495,20 +1495,11 @@ def export_comparison(
 
 
 if settings.frontend_dir is not None:
-    if has_public_demo:
-        assert demo_dir is not None
-        frontend_index = settings.frontend_dir / "index.html"
+    frontend_index = settings.frontend_dir / "index.html"
 
-        @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
-        async def public_landing(request: Request):
-            if "project" in request.query_params:
-                return RedirectResponse(f"/studio/?{request.query_params}")
-            return RedirectResponse("/demo/")
+    @app.api_route("/studio/", methods=["GET", "HEAD"], include_in_schema=False)
+    async def studio_alias():
+        return FileResponse(frontend_index)
 
-        @app.api_route("/studio/", methods=["GET", "HEAD"], include_in_schema=False)
-        async def private_studio():
-            return FileResponse(frontend_index)
-
-        app.mount("/demo", StaticFiles(directory=demo_dir, html=True), name="public-demo")
     app.mount("/", StaticFiles(directory=settings.frontend_dir, html=True), name="studio")
 

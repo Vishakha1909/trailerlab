@@ -10,6 +10,6 @@ The Docker image serves the studio and its API on the same origin and includes F
 - Optionally set `MODEL_API_KEY` and `TRANSCRIPTION_API_KEY` as hosting secrets. Without provider credentials, the deterministic baselines and local rendering are available.
 - Mount storage writable by the `trailerlab` user at `/data`. On a service without persistent storage, projects survive only while the instance and its filesystem do.
 
-The public URL opens the saved editing replay. Its HTML, trace, and two curated playback previews ship with the frontend and visitors cannot invoke the editing API without studio credentials. The private editor is at `/studio/`.
+The root URL opens the full studio after sign-in. Existing `/studio/` links still work. The saved replay remains available without sign-in at `/demo/`. Its HTML, trace, and two playback previews ship with the frontend. Editing, generation, and workspace media require studio credentials.
 
 Verify a short upload, shot analysis, a baseline render, MP4 playback and download. After a restart, reopen the project URL and check the saved render if a persistent volume is configured.
