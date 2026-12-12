@@ -35,7 +35,16 @@ def test_real_analysis_baseline_and_multiclip_render(tmp_path: Path) -> None:
     video_analysis = analyze_video("fixture", source, metadata.duration_seconds, tmp_path / "frames", ffmpeg)
     music_analysis = analyze_music(soundtrack)
     assert video_analysis.shot_count == 4
-    assert len(list((tmp_path / "frames" / "fixture").glob("*.jpg"))) == 4
+    frame_dir = tmp_path / "frames" / "fixture"
+    representative_frames = {Path(shot.frame_url).name for shot in video_analysis.shots}
+    sample_frames = {
+        Path(sample.frame_url).name
+        for shot in video_analysis.shots
+        for sample in shot.additional_frames
+    }
+    assert len(representative_frames) == 4
+    assert sample_frames
+    assert {frame.name for frame in frame_dir.glob("*.jpg")} == representative_frames | sample_frames
     assert music_analysis.tempo_bpm == pytest.approx(120, abs=2)
 
     edl = build_baseline(
