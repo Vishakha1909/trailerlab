@@ -103,7 +103,7 @@ def get_repository(settings: Settings = Depends(get_settings)) -> Repository:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     settings = get_settings()
-    if settings.require_studio_password and not settings.studio_password:
+    if settings.studio_auth_enabled and settings.require_studio_password and not settings.studio_password:
         raise RuntimeError("Set STUDIO_PASSWORD before starting the hosted studio.")
     settings.ensure_directories()
     repository = Repository(settings.database_path)
@@ -119,7 +119,7 @@ app = FastAPI(title="TrailerLab API", version="0.1.0", lifespan=lifespan)
 demo_dir = settings.frontend_dir / "demo" if settings.frontend_dir else None
 has_public_demo = bool(demo_dir and (demo_dir / "index.html").is_file() and settings.studio_password)
 
-if settings.studio_password:
+if settings.studio_auth_enabled and settings.studio_password:
     expected_credentials = f"trailerlab:{settings.studio_password}".encode()
 
     @app.middleware("http")

@@ -7,7 +7,7 @@ RUN npm run build
 
 FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    DATA_DIR=/data FRONTEND_DIR=/app/frontend/dist REQUIRE_STUDIO_PASSWORD=true
+    DATA_DIR=/data FRONTEND_DIR=/app/frontend/dist STUDIO_AUTH_ENABLED=false REQUIRE_STUDIO_PASSWORD=true
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg fontconfig fonts-dejavu-core fonts-noto-core \

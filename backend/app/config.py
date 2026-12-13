@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     ffprobe_binary: str = "ffprobe"
     frontend_origin: str = "http://localhost:5173"
     frontend_dir: Path | None = None
+    studio_auth_enabled: bool = True
     studio_password: str | None = None
     require_studio_password: bool = False
     max_upload_mb: int = 500
