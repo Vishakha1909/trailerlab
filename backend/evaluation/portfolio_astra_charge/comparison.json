@@ -1,0 +1,269 @@
+[
+  {
+    "model": "gpt-6.3-astra",
+    "plan_status": "valid",
+    "plan_usage": {
+      "input_tokens": 53190,
+      "output_tokens": 3664,
+      "total_tokens": 56854,
+      "estimated_cost_usd": null
+    },
+    "plan_seconds": 58.146,
+    "source_shots": [
+      "984778ed74e54378bb1528b4c7ea0eab",
+      "99009a7011cc4cfda8de4b80ebffa1fa",
+      "83b4f59f77714fa8a5d6f074aa2a813f",
+      "f6b359fe2e344530a97d835f73698f48",
+      "46a312f8d04e4037a688b43cd9f889de",
+      "3ba9ccd64b4043f983f7c7b85fbcc353",
+      "0f0c08ccc4f044cab91219f5cabcc8dd",
+      "200616b5281648d49c2cf40985eba58b",
+      "47dc571a5f834bcaa1d41a15fb668bdd",
+      "ef82485acd3348da843abe216562fce5",
+      "ba0e0db22d99445ea4e77afc33b832bc",
+      "5b624c6b611d4e17ba847f137d656d97",
+      "e191a6201b8047a6be01daa248a880b2",
+      "3bbaa7ff341a47558f603344b5bd1b8b"
+    ],
+    "source_start_seconds": [
+      25.75,
+      50.4004,
+      59.36,
+      62.0,
+      64.85,
+      65.84,
+      73.7117,
+      76.8503,
+      94.39,
+      109.7599,
+      125.5628,
+      123.55,
+      122.25,
+      0.0
+    ],
+    "plan_violations": [],
+    "tool_calls": [
+      "get_creative_brief",
+      "get_shot_observations",
+      "search_transcript",
+      "get_music_features",
+      "get_shot_observations",
+      "get_shot_observations",
+      "get_shot_observations",
+      "get_shot_observations",
+      "get_shot_observations",
+      "submit_edit_plan",
+      "submit_edit_plan"
+    ],
+    "before_snap_beat_error_seconds": 0.0633,
+    "after_snap_beat_error_seconds": 0.0518,
+    "adjusted_clip_count": 8,
+    "render_passed": true,
+    "render_metrics": {
+      "render_success": true,
+      "output_duration_error_seconds": 0.0,
+      "timeline_constraint_violations": 0,
+      "cut_to_beat_alignment_error_seconds": 0.0518,
+      "processing_latency_seconds": 53.4419,
+      "integrated_loudness_lufs": -16.0,
+      "target_loudness_lufs": -16.0,
+      "loudness_target_error_lu": 0.0,
+      "dialogue_ducking_ranges": 0
+    },
+    "rendered_detected_beat_error_seconds": 0.0693,
+    "model_calls": [
+      {
+        "model": "gpt-6.3-astra",
+        "latency_seconds": 3.478739799989853,
+        "usage": {
+          "input_tokens": 2439,
+          "output_tokens": 17,
+          "total_tokens": 2456,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "latency_seconds": 4.084987799986266,
+        "usage": {
+          "input_tokens": 2733,
+          "output_tokens": 44,
+          "total_tokens": 2777,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "latency_seconds": 3.8672854999895208,
+        "usage": {
+          "input_tokens": 4151,
+          "output_tokens": 186,
+          "total_tokens": 4337,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "latency_seconds": 3.2655331999994814,
+        "usage": {
+          "input_tokens": 8144,
+          "output_tokens": 44,
+          "total_tokens": 8188,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "latency_seconds": 3.0733916999888606,
+        "usage": {
+          "input_tokens": 10410,
+          "output_tokens": 48,
+          "total_tokens": 10458,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "latency_seconds": 19.90851219999604,
+        "usage": {
+          "input_tokens": 11763,
+          "output_tokens": 1641,
+          "total_tokens": 13404,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "latency_seconds": 20.423267300007865,
+        "usage": {
+          "input_tokens": 13550,
+          "output_tokens": 1684,
+          "total_tokens": 15234,
+          "estimated_cost_usd": null
+        }
+      }
+    ],
+    "elapsed_seconds": 118.988
+  },
+  {
+    "model": "gpt-6-sol",
+    "plan_status": "valid",
+    "plan_usage": {
+      "input_tokens": 87819,
+      "output_tokens": 6142,
+      "total_tokens": 93961,
+      "estimated_cost_usd": null
+    },
+    "plan_seconds": 46.1029,
+    "source_shots": [
+      "984778ed74e54378bb1528b4c7ea0eab",
+      "99009a7011cc4cfda8de4b80ebffa1fa",
+      "f6b359fe2e344530a97d835f73698f48",
+      "9d8a2d0351534641ba31828901d0c49a",
+      "3ba9ccd64b4043f983f7c7b85fbcc353",
+      "28222bb558c2433288ebd22dda8df92c",
+      "3e195fb2e79e48a3b33e40939f3c4d2e",
+      "e191a6201b8047a6be01daa248a880b2",
+      "5b624c6b611d4e17ba847f137d656d97",
+      "ba0e0db22d99445ea4e77afc33b832bc",
+      "0f0c08ccc4f044cab91219f5cabcc8dd",
+      "200616b5281648d49c2cf40985eba58b",
+      "3bbaa7ff341a47558f603344b5bd1b8b"
+    ],
+    "source_start_seconds": [
+      25.45,
+      45.0774,
+      61.958,
+      118.6467,
+      65.9729,
+      108.292,
+      112.3,
+      122.2083,
+      123.458,
+      124.75,
+      73.5611,
+      76.5963,
+      0.0
+    ],
+    "plan_violations": [],
+    "tool_calls": [
+      "get_creative_brief",
+      "get_shot_observations",
+      "search_transcript",
+      "get_music_features",
+      "get_shot_observations",
+      "get_shot_observations",
+      "submit_edit_plan",
+      "submit_edit_plan"
+    ],
+    "before_snap_beat_error_seconds": 0.0978,
+    "after_snap_beat_error_seconds": 0.0662,
+    "adjusted_clip_count": 10,
+    "render_passed": true,
+    "render_metrics": {
+      "render_success": true,
+      "output_duration_error_seconds": 0.0,
+      "timeline_constraint_violations": 0,
+      "cut_to_beat_alignment_error_seconds": 0.0662,
+      "processing_latency_seconds": 56.9346,
+      "integrated_loudness_lufs": -15.9,
+      "target_loudness_lufs": -16.0,
+      "loudness_target_error_lu": 0.1,
+      "dialogue_ducking_ranges": 0
+    },
+    "rendered_detected_beat_error_seconds": 0.1004,
+    "model_calls": [
+      {
+        "model": "gpt-6-sol",
+        "latency_seconds": 1.6112628999981098,
+        "usage": {
+          "input_tokens": 2439,
+          "output_tokens": 17,
+          "total_tokens": 2456,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6-sol",
+        "latency_seconds": 1.7383236000023317,
+        "usage": {
+          "input_tokens": 2733,
+          "output_tokens": 47,
+          "total_tokens": 2780,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6-sol",
+        "latency_seconds": 3.003533700015396,
+        "usage": {
+          "input_tokens": 13412,
+          "output_tokens": 183,
+          "total_tokens": 13595,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6-sol",
+        "latency_seconds": 23.125266399991233,
+        "usage": {
+          "input_tokens": 32472,
+          "output_tokens": 3475,
+          "total_tokens": 35947,
+          "estimated_cost_usd": null
+        }
+      },
+      {
+        "model": "gpt-6-sol",
+        "latency_seconds": 16.586455899989232,
+        "usage": {
+          "input_tokens": 36763,
+          "output_tokens": 2420,
+          "total_tokens": 39183,
+          "estimated_cost_usd": null
+        }
+      }
+    ],
+    "elapsed_seconds": 112.619
+  }
+]

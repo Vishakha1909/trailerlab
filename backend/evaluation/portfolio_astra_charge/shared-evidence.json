@@ -1,0 +1,106 @@
+{
+  "cached_vision_shots": 70,
+  "new_vision_calls": [
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 6.7929551000124775,
+      "usage": {
+        "input_tokens": 396,
+        "output_tokens": 514,
+        "total_tokens": 910,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 5.647771799995098,
+      "usage": {
+        "input_tokens": 396,
+        "output_tokens": 407,
+        "total_tokens": 803,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 6.415618099999847,
+      "usage": {
+        "input_tokens": 396,
+        "output_tokens": 610,
+        "total_tokens": 1006,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 5.3998805999872275,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 498,
+        "total_tokens": 1166,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 4.782226400013315,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 433,
+        "total_tokens": 1101,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 5.7089884000015445,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 551,
+        "total_tokens": 1219,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 6.529296500026248,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 536,
+        "total_tokens": 1204,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 5.470419799996307,
+      "usage": {
+        "input_tokens": 396,
+        "output_tokens": 553,
+        "total_tokens": 949,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 5.014980399981141,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 528,
+        "total_tokens": 1196,
+        "estimated_cost_usd": null
+      }
+    },
+    {
+      "model": "gpt-6-luna",
+      "latency_seconds": 3.3391496000112966,
+      "usage": {
+        "input_tokens": 668,
+        "output_tokens": 230,
+        "total_tokens": 898,
+        "estimated_cost_usd": null
+      }
+    }
+  ],
+  "cached_transcript": true
+}

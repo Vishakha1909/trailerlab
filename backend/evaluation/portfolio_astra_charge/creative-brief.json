@@ -1,0 +1,33 @@
+{
+  "duration_seconds": 20.0,
+  "genre": "cinematic science-fiction action",
+  "desired_mood": [
+    "tense",
+    "urgent"
+  ],
+  "narrative_pacing": "crescendo",
+  "important_themes": [],
+  "important_visual_elements": [
+    "futuristic environment",
+    "central character",
+    "escalating action"
+  ],
+  "excluded_ranges": [
+    {
+      "start_seconds": 220.0,
+      "end_seconds": 262.757007,
+      "reason": null
+    }
+  ],
+  "music_sync_preference": "strong",
+  "dialogue_preference": "music_only",
+  "aspect_ratio": "16:9",
+  "subtitle_mode": "none",
+  "allow_title_cards": true,
+  "avoid_spoilers": true,
+  "use_each_shot_once": true,
+  "allow_source_accents": false,
+  "additional_instructions": "Establish the futuristic environment, show the protagonist's predicament, then alternate close-ups and action. Build to an unanswered action beat. Inspect varied time windows across eligible footage, including later footage, and avoid any resolution. Use the opening 20 seconds of the supplied soundtrack at gain 0.35, with no source audio. Prefer hard cuts on a few score accents and reserve 0.9 seconds for a closing black title card reading CHARGE. Use creative_brief as title evidence.",
+  "min_clip_duration_seconds": 0.8,
+  "max_clip_duration_seconds": 5.0
+}
