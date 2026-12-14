@@ -73,6 +73,10 @@ export default function App() {
   const [activeJob, setActiveJob] = useState<BackgroundJob<unknown> | null>(null)
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState('')
+  const [soundtrackError, setSoundtrackError] = useState('')
+  const [uploadingSoundtrack, setUploadingSoundtrack] = useState(false)
+  const [savingVersion, setSavingVersion] = useState(false)
+  const [saveNotice, setSaveNotice] = useState<{ message: string; failed: boolean } | null>(null)
   const [targetDuration, setTargetDuration] = useState(15)
   const [ratio, setRatio] = useState('16:9')
   const [strategy, setStrategy] = useState<BaselineStrategy>('baseline_a')
@@ -149,14 +153,15 @@ export default function App() {
 
   async function handleMusic(file?: File) {
     if (!file) return
-    setError(''); setPhase('analyzing')
+    setError(''); setSoundtrackError(''); setUploadingSoundtrack(true); setPhase('analyzing')
     try {
       setMusic(await uploadMusic(file))
       if (!lockedRenderId) setSoundtrackPlacement(null)
       setClips((current) => current.map((clip) => ({ ...clip, music_cue_id: null })))
       setPhase('ready')
     }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Soundtrack analysis failed.'); setPhase('error') }
+    catch (reason) { setSoundtrackError(reason instanceof Error ? reason.message : 'Soundtrack analysis failed.'); setPhase('error') }
+    finally { setUploadingSoundtrack(false) }
   }
 
   async function handlePlan() {
@@ -430,17 +435,20 @@ export default function App() {
     setVersions(await getTrailerVersions(projectId))
   }
   async function handleSaveVersion() {
-    if (!asset || !result) return
-    setError('')
+    if (!asset || !result || savingVersion) return
+    setError(''); setSaveNotice(null); setSavingVersion(true)
     try {
       const saved = await saveTrailerVersion(
         projectId, asset.id, versionName, variationPreset,
         (planSource === 'agent' ? agentPlan?.creative_brief : null) ?? currentBrief(),
         planSource === 'agent' ? agentPlan : null, result,
       )
+      setVersions((current) => [saved, ...current.filter((item) => item.id !== saved.id)])
+      setSelectedVersions((current) => [...new Set([...current, saved.id])])
+      setSaveNotice({ message: `Saved “${saved.name}”.`, failed: false })
       setSavedProjects(rememberProject(projectId, saved.name))
-      await refreshVersions(); setSelectedVersions((current) => [...new Set([...current, saved.id])])
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Version save failed.') }
+    } catch (reason) { setSaveNotice({ message: reason instanceof Error ? reason.message : 'Version save failed.', failed: true }) }
+    finally { setSavingVersion(false) }
   }
   async function handleReference(file?: File) {
     if (!file) return
@@ -598,7 +606,13 @@ export default function App() {
       <section className="panel soundtrack-panel"><div className="panel-title"><span><Music size={16} /> Optional soundtrack</span>{music && <small>{music.original_name}</small>}</div>
         {!music ? <button className="music-drop" onClick={() => musicInput.current?.click()}><Upload size={17} /><span>Upload MP3 or WAV for beat-aware editing</span></button> : <div className="music-analysis"><Waveform music={music} /><button className="icon-button" title="Replace soundtrack" onClick={() => musicInput.current?.click()}><Upload size={16} /></button></div>}
         {music && <div className="audio-mix-controls"><label>Mix behavior<select value={audioMixMode} onChange={(event) => setAudioMixMode(event.target.value as AudioMixMode)}><option value="dialogue_ducking">Duck under transcript dialogue</option><option value="fixed">Fixed soundtrack gain</option></select></label><label>Music gain <output>{Math.round(soundtrackVolume * 100)}%</output><input type="range" min="0" max="1" step="0.01" value={soundtrackVolume} onChange={(event) => { const value = Number(event.target.value); setSoundtrackVolume(value); setDuckedSoundtrackVolume((current) => Math.min(current, value)) }} /></label>{audioMixMode === 'dialogue_ducking' && <label>Ducked gain <output>{Math.round(duckedSoundtrackVolume * 100)}%</output><input type="range" min="0" max={soundtrackVolume} step="0.01" value={duckedSoundtrackVolume} onChange={(event) => setDuckedSoundtrackVolume(Number(event.target.value))} /></label>}<label className="normalize-check"><input type="checkbox" checked={normalizeLoudness} onChange={(event) => setNormalizeLoudness(event.target.checked)} /> Normalize final audio to −16 LUFS</label>{audioMixMode === 'dialogue_ducking' && !transcript?.has_speech && <p>Ducking will use transcript intervals once speech evidence is available; otherwise the normal gain is retained.</p>}</div>}
-        <input ref={musicInput} hidden type="file" accept="audio/mpeg,audio/wav,.m4a,.aac,.flac" onChange={(event) => void handleMusic(event.target.files?.[0])} />
+        <input ref={musicInput} hidden type="file" disabled={uploadingSoundtrack} accept=".mp3,.wav,.m4a,.aac,.flac" onChange={(event) => {
+          const file = event.currentTarget.files?.[0]
+          event.currentTarget.value = ''
+          void handleMusic(file)
+        }} />
+        {uploadingSoundtrack && <p role="status">Analyzing soundtrack…</p>}
+        {soundtrackError && <p className="error" role="alert">{soundtrackError}</p>}
       </section>
 
       <section className="panel agent-panel">
@@ -702,10 +716,11 @@ export default function App() {
         <div className="version-save">
           <input aria-label="Version name" value={versionName} onChange={(event) => setVersionName(event.target.value)} placeholder="Version name" />
           <select aria-label="Version preset" value={variationPreset} onChange={(event) => setVariationPreset(event.target.value as TrailerVariationPreset)}><option value="cinematic_theatrical">Cinematic theatrical</option><option value="action_teaser">Action teaser</option><option value="emotional_character">Emotional character</option><option value="suspense_mystery">Suspense / mystery</option><option value="music_driven_promo">Music-driven promo</option><option value="custom">Custom</option></select>
-          <button className="action action-primary" disabled={!result} onClick={() => void handleSaveVersion()}><Save size={16} aria-hidden="true" />Save current render</button>
+          <button className="action action-primary" disabled={!result || savingVersion} onClick={() => void handleSaveVersion()}><Save size={16} aria-hidden="true" />{savingVersion ? 'Saving…' : 'Save current render'}</button>
           <button className="action" onClick={() => referenceInput.current?.click()}><Upload size={16} aria-hidden="true" />Upload official reference</button>
           <input ref={referenceInput} hidden type="file" accept="video/mp4,video/quicktime,.m4v" onChange={(event) => void handleReference(event.target.files?.[0])} />
         </div>
+        {saveNotice && <p className={saveNotice.failed ? 'error' : undefined} role={saveNotice.failed ? 'alert' : 'status'}>{saveNotice.message}</p>}
         <div className="version-grid">{versions.map((item) => {
           const critique = item.critiques.at(-1)
           const reviewDisabled = item.is_reference || !item.render?.validation.passed || !provider?.model_configured || phase === 'understanding' || Boolean(changeRequest?.pending)
