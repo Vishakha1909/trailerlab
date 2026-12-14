@@ -7,11 +7,16 @@ import pytest
 
 from app.database import utcnow
 from app.renderer import render_multitrack_timeline
+from app.music_sync import align_music_only_cuts
 from app.schemas import (
-    AspectRatio, MusicAnalysis, MusicCue, MultiTrackTimeline, ShotSegment, SoundtrackTrack,
-    SourceAccent, TimelineClip, Transcript, TranscriptSegment, VideoAnalysis,
+    AgentTimelineClip, AspectRatio, CreativeBrief, MusicAnalysis, MusicCue, MultiTrackTimeline,
+    ShotSegment, SoundtrackTrack, SourceAccent, SourceAudioPolicy, TimelineClip, TimeRange,
+    Transcript, TranscriptSegment, VideoAnalysis,
 )
-from app.validation import music_cue_checks, source_accent_checks, unique_shot_check, visual_similarity_warning
+from app.validation import (
+    cut_to_beat_error, music_cue_checks, soundtrack_beat_times, source_accent_checks,
+    transition_aware_duration, unique_shot_check, visual_similarity_warning,
+)
 
 
 def clip(order: int, shot_id: str, cue: str | None = None) -> TimelineClip:
@@ -38,6 +43,38 @@ def analyzed_shots() -> VideoAnalysis:
     ) for i, key in enumerate(("first", "second"))]
     return VideoAnalysis(asset_id="film", detector="fixture", shot_count=2, shots=shots,
                          processing_latency_seconds=0, created_at=utcnow())
+
+
+def test_music_only_cut_nudges_respect_score_offset_and_source_exclusions() -> None:
+    shots = {shot.id: shot for shot in analyzed_shots().shots}
+    clips = [
+        AgentTimelineClip(**clip(index, shot).model_copy(update={
+            "source_start_seconds": index + 0.08, "source_end_seconds": index + 0.92,
+            "source_audio_policy": SourceAudioPolicy.MUTE_SOURCE_AUDIO,
+        }).model_dump(), narrative_purpose="Build tension.", selection_evidence=[shot])
+        for index, shot in enumerate(shots)
+    ]
+    music = MusicAnalysis(duration_seconds=2, tempo_bpm=120, onset_timestamps=[], beat_timestamps=[0.6],
+                          waveform=[], rms_energy=[], processing_latency_seconds=0)
+    track = SoundtrackTrack(soundtrack_id="music", timeline_start_seconds=0.3, loop=False)
+    brief = CreativeBrief(duration_seconds=2, genre="action", min_clip_duration_seconds=0.7)
+    synced = align_music_only_cuts(clips, shots, brief, music, track, set())
+    beats = soundtrack_beat_times(music, 2, track)
+
+    assert cut_to_beat_error(clips, beats) == pytest.approx(0.06)
+    assert cut_to_beat_error(synced, beats) == 0
+    assert transition_aware_duration(synced) == transition_aware_duration(clips)
+    assert [item.shot_id for item in synced] == [item.shot_id for item in clips]
+
+    blocked = brief.model_copy(update={"excluded_ranges": [TimeRange(start_seconds=0.95, end_seconds=1)]})
+    assert align_music_only_cuts(clips, shots, blocked, music, track, set()) == clips
+
+    impact = MusicCue(id="impact", kind="impact", time_seconds=0.47, start_seconds=0.37, end_seconds=0.57, change_db=8)
+    with_impact = music.model_copy(update={"music_cues": [impact]})
+    anchored = [clips[0], clips[1].model_copy(update={"music_cue_id": impact.id})]
+    synced_to_impact = align_music_only_cuts(anchored, shots, brief, with_impact, track, {impact.id})
+    assert synced_to_impact[0].duration_seconds == pytest.approx(0.77)
+    assert align_music_only_cuts(anchored, shots, brief, with_impact, track, set()) == anchored
 
 
 def test_distinct_shot_rule_and_approximate_similarity_are_separate():

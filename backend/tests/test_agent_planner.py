@@ -303,6 +303,34 @@ def test_rejected_dialogue_plan_can_be_corrected_inside_bounded_tool_loop() -> N
     assert result.clips[0].selected_dialogue_segment_ids == ["dialogue-1"]
 
 
+def test_zero_duration_fade_is_rejected_and_corrected_inside_tool_loop() -> None:
+    class FadeCorrectionProvider(ScriptedProvider):
+        def planner_turn(self, **kwargs: object) -> ModelTurn:
+            turn = super().planner_turn(**kwargs)
+            if self.turn == 2:
+                call = turn.function_calls[0]
+                payload = json.loads(call.arguments)
+                payload["clips"][1]["transition_to_next"] = {
+                    "kind": "fade_to_black", "duration_seconds": 0,
+                }
+                turn.function_calls[0] = FunctionCall(call.call_id, call.name, json.dumps(payload))
+            if self.turn == 3:
+                outputs = kwargs["tool_outputs"]
+                assert isinstance(outputs, list)
+                rejection = json.loads(outputs[0]["output"])
+                assert rejection["accepted"] is False
+                assert "Visual fades and dissolves require a positive duration" in rejection["error"]
+            return turn
+
+    evidence = context()
+    request = AgentPlanRequest(asset_id="asset", creative_brief=evidence.brief)
+    result = run_agent_planner(request, evidence, FadeCorrectionProvider(), max_steps=3)
+
+    assert result.status == "valid"
+    submissions = [call for call in result.tool_trace if call.tool_name == "submit_edit_plan"]
+    assert [call.status for call in submissions] == ["rejected", "complete"]
+
+
 def test_agent_can_submit_evidence_grounded_j_cut_and_visual_transition() -> None:
     evidence = dialogue_context()
     evidence.brief = CreativeBrief(duration_seconds=3.5)

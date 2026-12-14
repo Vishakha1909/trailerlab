@@ -10,6 +10,7 @@ from scenedetect import ContentDetector, SceneManager, open_video
 from .database import utcnow
 from .media import MediaToolError, require_binary
 from .schemas import ShotFrameSample, ShotSegment, VideoAnalysis
+from .shot_sampling import sample_shots_by_time
 
 
 def _visual_features(source: Path, start: float, end: float) -> tuple[float, float, list[tuple[float, np.ndarray]]]:
@@ -100,7 +101,9 @@ def analyze_video(
     if not ranges:
         detector_name += " + full-video fallback"
         ranges = [(0.0, duration_seconds)]
-    ranges = ranges[:80]
+    if len(ranges) > 80:
+        detector_name += f" + whole-film sample (80 of {len(ranges)} shots)"
+        ranges = sample_shots_by_time(ranges, 80, lambda span: (span[0] + span[1]) / 2)
     analysis_frame_dir = frame_dir / asset_id
     analysis_frame_dir.mkdir(parents=True, exist_ok=True)
     shots: list[ShotSegment] = []

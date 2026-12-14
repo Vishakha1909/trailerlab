@@ -11,6 +11,7 @@ from .agent_tools import (
     planner_tool_definitions,
 )
 from .database import utcnow
+from .music_sync import align_music_only_cuts
 from .providers import InvalidProviderOutput, PlanningProvider, ProviderError, merge_usage
 from .schemas import (
     AgentPlanRequest,
@@ -18,7 +19,9 @@ from .schemas import (
     AgentTimelineClip,
     AgentToolCall,
     DialogueTrackClip,
+    DialoguePreference,
     ModelUsage,
+    MusicSyncPreference,
     MultiTrackTimeline,
     PlanSource,
     SoundtrackTrack,
@@ -56,6 +59,8 @@ consider an intentional hold or contrast at a break, and time a key visual chang
 Beat timestamps are secondary suggestions. Do not cut on every beat. For a clip starting on a selected cue,
 set music_cue_id to its retrieved ID and explain the visual purpose. Cue timestamps are relative to the score;
 account for its start on the trailer timeline. Leave this field empty on clips that are not anchored to a cue.
+Use the wide shot search as a whole-film overview, then narrow by time for promising passages. A smaller
+returned shot list is a sample, not the full candidate set. Use late footage only when it serves the brief.
 Only when allow_source_accents is true, the source has audio, and dialogue preference is not music-only,
 you may place up to four short, low-gain excerpts of the original audio mix from speech-free source ranges.
 Use source_accents for a deliberate moment of atmosphere or action, and cite its shot ID. The mix is not
@@ -195,6 +200,16 @@ def _validate_agent_submission(
     if proposed_soundtrack is None and context.requested_render_change and context.previous_plan is not None:
         prior_timeline = context.previous_plan.multi_track_timeline
         soundtrack_track = prior_timeline.soundtrack_track if prior_timeline else None
+    if (
+        context.music is not None and not context.music.is_silent and soundtrack_track is not None
+        and request.creative_brief.music_sync_preference == MusicSyncPreference.STRONG
+        and request.creative_brief.dialogue_preference == DialoguePreference.MUSIC_ONLY
+        and not submission.dialogue_track and not submission.source_accents
+        and not context.requested_render_change
+    ):
+        clips = align_music_only_cuts(
+            clips, shots, request.creative_brief, context.music, soundtrack_track, retrieved_music_cues,
+        )
     title_cards = [
         TitleCard(
             id=item.id,
@@ -352,6 +367,10 @@ def run_agent_planner(
         )
     tools = planner_tool_definitions(revision=is_revision)
     instructions = REVISION_INSTRUCTIONS if is_revision else PLANNER_INSTRUCTIONS
+    instructions += (
+        " Use duration_seconds=0 for hard cuts and a positive duration for fades and dissolves."
+        " If submit_edit_plan rejects malformed arguments, fix them and resubmit the complete plan."
+    )
     if context.requested_render_change:
         instructions = f"{instructions}\n\n{RENDER_CHANGE_INSTRUCTIONS}"
     trace: list[AgentToolCall] = []
@@ -365,6 +384,7 @@ def run_agent_planner(
     last_rejected_clips: list[AgentTimelineClip] | None = None
     last_rejected_timeline: MultiTrackTimeline | None = None
     last_rejected_validation: ValidationReport | None = None
+    last_argument_error: str | None = None
 
     for step in range(max_steps):
         turn = provider.planner_turn(
@@ -389,10 +409,23 @@ def run_agent_planner(
         pending_outputs = []
         for call in turn.function_calls:
             tool_started = time.perf_counter()
-            arguments = parse_tool_arguments(call.name, call.arguments)
-            output = execute_evidence_tool(call.name, arguments, context)
-            status = "complete"
-            if call.name == "submit_edit_plan":
+            try:
+                arguments = parse_tool_arguments(call.name, call.arguments)
+            except InvalidProviderOutput as exc:
+                if call.name != "submit_edit_plan":
+                    raise
+                arguments = None
+                last_argument_error = str(exc)
+                output = {
+                    "accepted": False,
+                    "error": f"Correct the tool arguments and resubmit the complete plan. {exc}",
+                }
+                status = "rejected"
+            else:
+                output = execute_evidence_tool(call.name, arguments, context)
+                status = "complete"
+
+            if arguments is not None and call.name == "submit_edit_plan":
                 required = {"get_creative_brief", "get_shot_observations", "search_transcript"}
                 if is_revision:
                     required.add("get_revision_context")
@@ -429,7 +462,7 @@ def run_agent_planner(
                                 for warning in proposed_validation.warnings
                             ],
                         }
-            else:
+            elif arguments is not None:
                 observed_tools.add(call.name)
                 if call.name == "get_music_features":
                     retrieved_music_cues.update(cue["id"] for cue in output.get("music_cues", []))
@@ -438,9 +471,12 @@ def run_agent_planner(
                     sequence=len(trace) + 1,
                     call_id=call.call_id,
                     tool_name=call.name,
-                    arguments=arguments.model_dump(mode="json"),
+                    arguments=arguments.model_dump(mode="json") if arguments is not None else {},
                     status=status,
-                    output_summary=_summary(call.name, output),
+                    output_summary=(
+                        "Rejected invalid plan arguments."
+                        if arguments is None else _summary(call.name, output)
+                    ),
                     latency_seconds=round(time.perf_counter() - tool_started, 4),
                 )
             )
@@ -503,6 +539,8 @@ def run_agent_planner(
             revision_feedback=revision_feedback if previous_plan else "",
             created_at=utcnow(),
         )
+    if last_argument_error is not None:
+        raise InvalidProviderOutput(f"Planner did not correct the edit plan within {max_steps} steps. {last_argument_error}")
     raise ProviderError(f"Planner did not submit an edit plan within the {max_steps}-step bound.")
 
 

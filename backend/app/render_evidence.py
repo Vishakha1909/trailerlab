@@ -11,6 +11,7 @@ from .audio_mix import measure_integrated_loudness
 from .database import utcnow
 from .media import MediaToolError, probe_media, require_binary
 from .schemas import MusicAnalysis, OutputShotEvidence, RenderEvidence, RenderFrameEvidence, RenderResult, SourceAudioPolicy, Transcript
+from .validation import soundtrack_beat_times, soundtrack_window
 from .video_analysis import analyze_video
 
 
@@ -159,14 +160,8 @@ def extract_render_evidence(
     beat_error = None
     if music and music.beat_timestamps:
         track = timeline.soundtrack_track if timeline else None
-        start = track.timeline_start_seconds if track else 0
-        end = min(metadata.duration_seconds, track.timeline_end_seconds or metadata.duration_seconds) if track else metadata.duration_seconds
-        loops = max(1, int((end - start) / music.duration_seconds) + 1) if track is None or track.loop else 1
-        beats = [
-            start + loop * music.duration_seconds + beat
-            for loop in range(loops) for beat in music.beat_timestamps
-            if start + loop * music.duration_seconds + beat < end
-        ]
+        start, end = soundtrack_window(music, metadata.duration_seconds, track)
+        beats = soundtrack_beat_times(music, metadata.duration_seconds, track)
         cuts = [shot.start_seconds for shot in output_shots[1:] if start <= shot.start_seconds < end]
         if beats and cuts:
             beat_error = round(sum(min(abs(cut - beat) for beat in beats) for cut in cuts) / len(cuts), 4)

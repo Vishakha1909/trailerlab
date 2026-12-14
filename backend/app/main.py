@@ -83,6 +83,8 @@ from .validation import (
     cut_to_beat_error,
     dialogue_policy_checks,
     music_cue_checks,
+    soundtrack_beat_times,
+    soundtrack_window,
     source_accent_checks,
     transition_aware_duration,
     unique_shot_check,
@@ -758,10 +760,15 @@ def create_timeline_render(
             raise HTTPException(404, "Soundtrack was not found.")
         music_asset, music_path = stored_music
 
-    anchor_checks = music_cue_checks(
-        clips, music_asset.analysis if music_asset else None,
-        multi_track.soundtrack_track if multi_track else None,
-    )
+    soundtrack_track = multi_track.soundtrack_track if multi_track else None
+    anchor_checks = music_cue_checks(clips, music_asset.analysis if music_asset else None, soundtrack_track)
+    planned_beat_error = None
+    if music_asset is not None:
+        timeline_duration = transition_aware_duration(clips)
+        planned_beat_error = cut_to_beat_error(
+            clips, soundtrack_beat_times(music_asset.analysis, timeline_duration, soundtrack_track),
+            window=soundtrack_window(music_asset.analysis, timeline_duration, soundtrack_track),
+        )
     timeline_validation.checks.extend(anchor_checks)
     if any(not check.passed for check in anchor_checks):
         timeline_validation.passed = False
@@ -849,7 +856,7 @@ def create_timeline_render(
             render_success=False,
             output_duration_error_seconds=target_duration,
             timeline_constraint_violations=violations,
-            cut_to_beat_alignment_error_seconds=cut_to_beat_error(clips, music_asset.analysis.beat_timestamps) if music_asset else None,
+            cut_to_beat_alignment_error_seconds=planned_beat_error,
             processing_latency_seconds=round(time.perf_counter() - started, 4),
         )
         failed = RenderResult(
@@ -941,7 +948,7 @@ def create_timeline_render(
         render_success=True,
         output_duration_error_seconds=round(abs(output_metadata.duration_seconds - target_duration), 4),
         timeline_constraint_violations=violations,
-        cut_to_beat_alignment_error_seconds=cut_to_beat_error(clips, music_asset.analysis.beat_timestamps) if music_asset else None,
+        cut_to_beat_alignment_error_seconds=planned_beat_error,
         processing_latency_seconds=round(time.perf_counter() - started, 4),
         integrated_loudness_lufs=integrated_loudness,
         target_loudness_lufs=request.target_loudness_lufs if request.normalize_loudness else None,

@@ -5,6 +5,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .providers import InvalidProviderOutput
+from .shot_sampling import sample_shots_by_time
 from .validation import near_duplicate_shots
 from .schemas import (
     AgentPlanResult,
@@ -314,7 +315,7 @@ def execute_evidence_tool(name: str, arguments: BaseModel, context: AgentEvidenc
         requested = set(arguments.shot_ids)
         structural_by_id = {shot.id: shot for shot in context.structural.shots}
         similar_shots = near_duplicate_shots(context.structural)
-        observations = []
+        matched = []
         for observation in context.semantic.observations:
             if requested and observation.shot_id not in requested:
                 continue
@@ -324,6 +325,13 @@ def execute_evidence_tool(name: str, arguments: BaseModel, context: AgentEvidenc
                 continue
             if observation.intensity < arguments.minimum_intensity:
                 continue
+            matched.append(observation)
+        matched.sort(key=lambda observation: observation.start_seconds)
+        selected = sample_shots_by_time(
+            matched, arguments.limit, lambda observation: (observation.start_seconds + observation.end_seconds) / 2,
+        )
+        observations = []
+        for observation in selected:
             shot = structural_by_id.get(observation.shot_id)
             observations.append(
                 {
@@ -334,9 +342,11 @@ def execute_evidence_tool(name: str, arguments: BaseModel, context: AgentEvidenc
                     "visually_similar_shot_ids": similar_shots.get(observation.shot_id, [])[:8],
                 }
             )
-            if len(observations) >= arguments.limit:
-                break
-        return {"shot_count": len(context.semantic.observations), "observations": observations}
+        return {
+            "shot_count": len(context.semantic.observations),
+            "matched_shot_count": len(matched),
+            "observations": observations,
+        }
     if name == "get_music_features":
         assert isinstance(arguments, MusicFeatureArgs)
         if context.music is None:

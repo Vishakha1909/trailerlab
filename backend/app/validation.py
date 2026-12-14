@@ -573,13 +573,38 @@ def validate_multitrack_timeline(
     ), violations
 
 
-def cut_to_beat_error(clips: list[TimelineClip], beats: list[float]) -> float | None:
+def soundtrack_window(
+    music: MusicAnalysis, duration: float, track: SoundtrackTrack | None = None,
+) -> tuple[float, float]:
+    start = track.timeline_start_seconds if track else 0
+    end = min(duration, track.timeline_end_seconds or duration) if track else duration
+    if track is not None and not track.loop:
+        end = min(end, start + music.duration_seconds)
+    return start, end
+
+
+def soundtrack_beat_times(
+    music: MusicAnalysis, duration: float, track: SoundtrackTrack | None = None,
+) -> list[float]:
+    start, end = soundtrack_window(music, duration, track)
+    if not music.beat_timestamps or music.duration_seconds <= 0 or end <= start:
+        return []
+    loops = int((end - start) / music.duration_seconds) + 1 if track is None or track.loop else 1
+    return [
+        start + loop * music.duration_seconds + beat
+        for loop in range(loops) for beat in music.beat_timestamps
+        if start <= start + loop * music.duration_seconds + beat < end
+    ]
+
+
+def cut_to_beat_error(
+    clips: list[TimelineClip], beats: list[float], *, window: tuple[float, float] | None = None,
+) -> float | None:
     if len(clips) < 2 or not beats:
         return None
-    cursor = 0.0
-    errors: list[float] = []
-    for clip in clips[:-1]:
-        cursor += clip.duration_seconds
-        errors.append(min(abs(cursor - beat) for beat in beats))
+    starts = [start for start, _ in list(visual_timeline_ranges(clips).values())[1:]]
+    if window is not None:
+        starts = [start for start in starts if window[0] <= start < window[1]]
+    errors = [min(abs(start - beat) for beat in beats) for start in starts]
     return round(sum(errors) / len(errors), 4) if errors else None
 
