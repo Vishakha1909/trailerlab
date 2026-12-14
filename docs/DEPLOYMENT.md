@@ -6,7 +6,7 @@ The Docker image serves the studio and its API on the same origin and includes F
 
 - Build with the repository-root `Dockerfile`.
 - Use `/api/health` as the health check. The container listens on `PORT`, or 8000 if unset.
-- The Docker deployment opens the studio without sign-in. To require sign-in, set `STUDIO_AUTH_ENABLED=true` and configure `STUDIO_PASSWORD` as a secret. The username is `trailerlab`. Host behind HTTPS.
+- The Docker deployment requires sign-in by default. Configure `STUDIO_PASSWORD` as a secret and sign in as `trailerlab`. Host behind HTTPS.
 - Optionally set `MODEL_API_KEY` and `TRANSCRIPTION_API_KEY` as hosting secrets. Without provider credentials, the deterministic baselines and local rendering are available.
 - Mount storage writable by the `trailerlab` user at `/data`. On a service without persistent storage, projects survive only while the instance and its filesystem do.
 
