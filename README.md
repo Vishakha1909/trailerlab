@@ -1,6 +1,6 @@
 # TrailerLab
 
-Watch the [saved CHARGE demo](https://trailerlab.onrender.com/demo/). The [portfolio branch](https://github.com/Vishakha1909/trailerlab/tree/portfolio/astra-music) adds whole-film shot sampling, music-aware cut refinement, and a [GPT‑6.3 Astra versus GPT‑6 Sol comparison](https://github.com/Vishakha1909/trailerlab/blob/portfolio/astra-music/backend/evaluation/portfolio_astra_charge/REPORT.md).
+Try the [public editing studio](https://trailerlab.onrender.com/) with your own footage, deterministic timeline generation and MP4 export. Watch the [saved CHARGE demo](https://trailerlab.onrender.com/demo/) for an example of the hosted AI workflow. The [portfolio branch](https://github.com/Vishakha1909/trailerlab/tree/portfolio/astra-music) adds whole-film shot sampling, music-aware cut refinement, and a [GPT‑6.3 Astra versus GPT‑6 Sol comparison](https://github.com/Vishakha1909/trailerlab/blob/portfolio/astra-music/backend/evaluation/portfolio_astra_charge/REPORT.md).
 
 TrailerLab is an evidence-grounded, music-aware cinematic trailer editor. Phase 3 adds configurable multimodal understanding and bounded tool-using planning. Phase 4A adds backwards-compatible independent video, dialogue, and soundtrack tracks. The consolidated Phase 4B–4D milestone adds multilingual transcription and translation, timeline-derived subtitles, title cards, text overlays, crop anchors, and presentation-ready export presets. Every submitted or revised plan still passes through deterministic validation and the real FFmpeg renderer.
 

@@ -22,6 +22,19 @@ def test_missing_transcription_api_key_is_explicit(monkeypatch: pytest.MonkeyPat
         OpenAICompatibleTranscriber(settings)
 
 
+def test_public_studio_cannot_use_configured_provider_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OPENAI_API_KEY", "test-fallback-key")
+    settings = Settings(
+        _env_file=None, hosted_inference_enabled=False,
+        model_api_key="test-model-key", transcription_api_key="test-transcription-key",
+    )
+    assert settings.resolved_model_api_key is None
+    assert settings.resolved_transcription_api_key is None
+    for provider in (OpenAICompatibleProvider, OpenAICompatibleTranscriber):
+        with pytest.raises(MissingProviderKey, match="disabled"):
+            provider(settings)
+
+
 def test_invalid_vision_output_is_rejected(tmp_path) -> None:
     settings = Settings(_env_file=None, model_api_key="test")
     provider = OpenAICompatibleProvider(settings, model="vision-test")

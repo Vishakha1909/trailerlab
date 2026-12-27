@@ -160,6 +160,7 @@ def health() -> dict[str, str]:
 @app.get("/api/providers/status", response_model=ProviderStatus)
 def provider_status(current_settings: Settings = Depends(get_settings)) -> ProviderStatus:
     return ProviderStatus(
+        hosted_inference_enabled=current_settings.hosted_inference_enabled,
         model_provider=current_settings.model_provider,
         model_configured=bool(current_settings.resolved_model_api_key),
         vision_model=current_settings.vision_model,

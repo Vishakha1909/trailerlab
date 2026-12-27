@@ -602,7 +602,7 @@ export default function App() {
       </section>
 
       <section className="panel agent-panel">
-        <div className="panel-title"><span><BrainCircuit size={17} /> Agentic trailer planner</span><small className={provider?.model_configured ? 'provider-ready' : 'provider-missing'}>{provider?.model_configured ? `${provider.model_provider} · ${provider.planner_model}` : 'Provider not configured'}</small></div>
+        <div className="panel-title"><span><BrainCircuit size={17} /> Agentic trailer planner</span><small className={provider?.model_configured ? 'provider-ready' : 'provider-missing'}>{provider?.model_configured ? `${provider.model_provider} · ${provider.planner_model}` : provider?.hosted_inference_enabled === false ? 'Public studio' : 'Provider not configured'}</small></div>
         <div className="agent-layout">
           <div className="brief-form">
             <label>Genre or style<input value={genre} onChange={(event) => setGenre(event.target.value)} /></label>
@@ -627,7 +627,7 @@ export default function App() {
             <button className="secondary-button" disabled={!analysis || !provider?.model_configured || (!!asset?.metadata.has_audio && !provider?.transcription_configured) || phase === 'understanding'} onClick={() => void handlePrepareEvidence()}>{phase === 'understanding' ? <LoaderCircle className="spin" size={17} /> : <Eye size={17} />} Inspect speech & frames</button>
             <button className="agent-button" disabled={!semantic || !transcript || !provider?.model_configured || phase === 'planning' || Boolean(lockedRenderId)} onClick={() => void handleAgentPlan()}>{phase === 'planning' ? <LoaderCircle className="spin" size={17} /> : <BrainCircuit size={17} />} Plan with evidence tools</button>
             {agentPlan && !agentPlan.validation.passed && <><label className="revision-feedback">Revision direction<textarea value={revisionFeedback} onChange={(event) => setRevisionFeedback(event.target.value)} /></label><button className="agent-button" disabled={phase === 'planning'} onClick={() => void handleRevision()}>{phase === 'planning' ? <LoaderCircle className="spin" size={17} /> : <WandSparkles size={17} />} Revise failed plan (max 2)</button></>}
-            {!provider?.model_configured && <p className="provider-help">Set MODEL_API_KEY or OPENAI_API_KEY in <code>.env</code>. Baselines remain available without it.</p>}
+            {!provider?.model_configured && <p className="provider-help">{provider?.hosted_inference_enabled === false ? <>Upload footage, edit a timeline and render using Baselines A/B. Hosted AI generation is disabled in the public studio. <a href="/demo/">Watch a saved AI editing run.</a></> : <>Set MODEL_API_KEY or OPENAI_API_KEY in <code>.env</code>. Baselines remain available without it.</>}</p>}
           </div>
         </div>
       </section>

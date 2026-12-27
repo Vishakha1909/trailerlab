@@ -90,6 +90,8 @@ class OpenAICompatibleProvider:
         self.api_key = settings.resolved_model_api_key
         self.endpoint = settings.model_endpoint.rstrip("/")
         self.model = model or settings.planner_model
+        if not settings.hosted_inference_enabled:
+            raise MissingProviderKey("Hosted AI generation is disabled in this studio.")
         if not self.api_key:
             raise MissingProviderKey(
                 "Hosted model inference is not configured. Set MODEL_API_KEY or OPENAI_API_KEY."
