@@ -348,6 +348,7 @@ export interface AgentPlanResult {
 
 export interface ProviderStatus {
   picture_lock_available?: boolean
+  hosted_inference_enabled?: boolean
   model_provider: string
   model_configured: boolean
   vision_model: string

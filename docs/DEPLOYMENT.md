@@ -6,10 +6,10 @@ The Docker image serves the studio and its API on the same origin and includes F
 
 - Build with the repository-root `Dockerfile`.
 - Use `/api/health` as the health check. The container listens on `PORT`, or 8000 if unset.
-- The Docker deployment requires sign-in by default. Configure `STUDIO_PASSWORD` as a secret and sign in as `trailerlab`. Host behind HTTPS.
-- Optionally set `MODEL_API_KEY` and `TRANSCRIPTION_API_KEY` as hosting secrets. Without provider credentials, the deterministic baselines and local rendering are available.
+- The Docker deployment offers a public editing studio with hosted AI inference disabled. Baselines, manual editing and local rendering are available without credentials.
+- For a private hosted AI studio, set `STUDIO_AUTH_ENABLED=true`, `REQUIRE_STUDIO_PASSWORD=true`, `STUDIO_PASSWORD` as a secret, and `HOSTED_INFERENCE_ENABLED=true`. Sign in as `trailerlab`. Configure `MODEL_API_KEY` and `TRANSCRIPTION_API_KEY` as hosting secrets. Host behind HTTPS.
 - Mount storage writable by the `trailerlab` user at `/data`. On a service without persistent storage, projects survive only while the instance and its filesystem do.
 
-The root URL opens the full studio, and existing `/studio/` links still work. The saved replay is available at `/demo/`. When studio authentication is disabled, anyone who reaches the deployment can invoke its APIs, use configured model credits, and access its workspace media.
+The root URL opens the full studio, and existing `/studio/` links still work. The saved AI replay is available at `/demo/`. Use a separate private deployment for sensitive projects because workspace media and editing APIs are accessible when studio authentication is disabled.
 
 Verify a short upload, shot analysis, a baseline render, MP4 playback and download. After a restart, reopen the project URL and check the saved render if a persistent volume is configured.

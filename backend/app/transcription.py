@@ -148,6 +148,8 @@ class OpenAICompatibleTranscriber:
         self.api_key = settings.resolved_transcription_api_key
         self.endpoint = settings.transcription_endpoint.rstrip("/")
         self.model = settings.transcription_model
+        if not settings.hosted_inference_enabled:
+            raise MissingProviderKey("Hosted AI generation is disabled in this studio.")
         if not self.api_key:
             raise MissingProviderKey(
                 "Timestamped transcription is not configured. Set TRANSCRIPTION_API_KEY, MODEL_API_KEY, or OPENAI_API_KEY."

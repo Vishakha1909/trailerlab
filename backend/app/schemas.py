@@ -702,6 +702,7 @@ class AgentPlanResult(BaseModel):
 
 class ProviderStatus(BaseModel):
     picture_lock_available: bool = True
+    hosted_inference_enabled: bool = True
     model_provider: str
     model_configured: bool
     vision_model: str

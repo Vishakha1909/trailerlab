@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     studio_auth_enabled: bool = True
     studio_password: str | None = None
     require_studio_password: bool = False
+    hosted_inference_enabled: bool = True
     max_upload_mb: int = 500
     model_provider: str = "openai_compatible"
     model_api_key: str | None = None
@@ -71,12 +72,16 @@ class Settings(BaseSettings):
     def resolved_model_api_key(self) -> str | None:
         import os
 
+        if not self.hosted_inference_enabled:
+            return None
         return self.model_api_key or os.getenv("OPENAI_API_KEY")
 
     @property
     def resolved_transcription_api_key(self) -> str | None:
         import os
 
+        if not self.hosted_inference_enabled:
+            return None
         return self.transcription_api_key or self.model_api_key or os.getenv("OPENAI_API_KEY")
 
 
